@@ -1,0 +1,299 @@
+
+===== Q1_일본야쿠자조직 : '일본 야쿠자' 유형 조직을 이름순으로 5개까지 조회 =====
+SELECT org_name, description FROM organization WHERE org_type = '일본 야쿠자' ORDER BY org_name LIMIT 5;
+
+org_name | description
+------------------------------------------------------------
+INAGAWA-KAI | 도쿄·요코하마 기반의 3대 야쿠자 조직 중 하나
+KOBE YAMAGUCHI-GUMI | 2015년 야마구치구미에서 분리된 고베 계열 조직
+KODO-KAI | 나고야 기반, 야마구치구미 산하 최대 2차 조직
+KUDO-KAI | 기타큐슈 기반, 폭력성이 강한 것으로 알려진 조직
+SUMIYOSHI-KAI | 도쿄 기반, 일본 2대 야쿠자 조직 중 하나
+
+===== Q2_조지아국적조직원 : 조지아(Georgia) 국적 조직원 조회 =====
+SELECT full_name, dob FROM member WHERE country_id = (SELECT country_id FROM country WHERE country_name = 'Georgia');
+
+full_name | dob
+------------------------------------------------------------
+SHUSHANASHVILI, Lasha Pavlovich | 1961-07-25
+KALASHOV, Zakhary Knyazevich | 1953-03-20
+
+===== Q3_젊은조직원TOP5 : 출생년도가 가장 늦은(젊은) 조직원 5명 =====
+SELECT full_name, dob FROM member WHERE dob IS NOT NULL ORDER BY dob DESC LIMIT 5;
+
+full_name | dob
+------------------------------------------------------------
+HYSA, Fabjon | 1993-09-27
+MCGOVERN, Sean Gerard | 1986-02-12
+ARCHAGA CARIAS, Yulan Adonay | 1982-02-13
+KINAHAN JUNIOR, Christopher Vincent | 1980-09-24
+KINAHAN, Daniel Joseph | 1977-06-25
+
+===== Q4_최상위조직 : 상위 조직이 없는(최상위) 조직 조회 =====
+SELECT org_name, org_type FROM organization WHERE parent_org_id IS NULL;
+
+org_name | org_type
+------------------------------------------------------------
+YAKUZA | 일본 야쿠자
+CAMORRA | 이탈리아 마피아
+THIEVES-IN-LAW | 유라시아 마피아
+MS-13 | 중미 갱단
+KINAHAN ORGANIZED CRIME GROUP | 아일랜드 마피아
+HYSA ORGANIZED CRIME GROUP | 알바니아 마피아
+
+===== Q5_조직원소속조직_INNERJOIN : 조직원별 소속 조직명 조회 =====
+SELECT m.full_name, o.org_name FROM member m INNER JOIN organization o ON m.org_id = o.org_id ORDER BY o.org_name, m.full_name;
+
+full_name | org_name
+------------------------------------------------------------
+HYSA, Arben | HYSA ORGANIZED CRIME GROUP
+HYSA, Fabjon | HYSA ORGANIZED CRIME GROUP
+HYSA, Fatos | HYSA ORGANIZED CRIME GROUP
+HYSA, Luftar | HYSA ORGANIZED CRIME GROUP
+HYSA, Ramiz | HYSA ORGANIZED CRIME GROUP
+KINAHAN JUNIOR, Christopher Vincent | KINAHAN ORGANIZED CRIME GROUP
+KINAHAN, Christopher Vincent | KINAHAN ORGANIZED CRIME GROUP
+KINAHAN, Daniel Joseph | KINAHAN ORGANIZED CRIME GROUP
+MCGOVERN, Sean Gerard | KINAHAN ORGANIZED CRIME GROUP
+MORRISSEY, John Francis | KINAHAN ORGANIZED CRIME GROUP
+TAKEUCHI, Teruaki | KODO-KAI
+ARCHAGA CARIAS, Yulan Adonay | MS-13
+CAMPBELL LICONA, David Elias | MS-13
+ROBERTO ORELLANA, Jose | MS-13
+ROMERO GARCIA, Dany Balmore | MS-13
+FUKUDA, Hareaki | SUMIYOSHI-KAI
+KALASHOV, Zakhary Knyazevich | THIEVES-IN-LAW
+KHRISTOFOROV, Vasiliy Aleksandrovich | THIEVES-IN-LAW
+PICHUGIN, Yuri Viktorovich | THIEVES-IN-LAW
+RAKHIMOV, Gafur-Arslanbek Akhmedovich | THIEVES-IN-LAW
+SHUSHANASHVILI, Lasha Pavlovich | THIEVES-IN-LAW
+TOKHTAKHUNOV, Alimzhan Tursunovich | THIEVES-IN-LAW
+TYURIN, Vladimir Anatolyevich | THIEVES-IN-LAW
+SHINODA, Kenichi | YAMAGUCHI-GUMI
+TAKAYAMA, Kiyoshi | YAMAGUCHI-GUMI
+
+===== Q6_조직원국적_INNERJOIN : 조직원별 국적 조회 =====
+SELECT m.full_name, c.country_name FROM member m INNER JOIN country c ON m.country_id = c.country_id ORDER BY c.country_name, m.full_name;
+
+full_name | country_name
+------------------------------------------------------------
+HYSA, Arben | Albania
+HYSA, Fabjon | Albania
+HYSA, Fatos | Albania
+HYSA, Luftar | Albania
+HYSA, Ramiz | Albania
+ROBERTO ORELLANA, Jose | El Salvador
+ROMERO GARCIA, Dany Balmore | El Salvador
+KALASHOV, Zakhary Knyazevich | Georgia
+SHUSHANASHVILI, Lasha Pavlovich | Georgia
+ARCHAGA CARIAS, Yulan Adonay | Honduras
+CAMPBELL LICONA, David Elias | Honduras
+KINAHAN JUNIOR, Christopher Vincent | Ireland
+KINAHAN, Christopher Vincent | Ireland
+KINAHAN, Daniel Joseph | Ireland
+MCGOVERN, Sean Gerard | Ireland
+MORRISSEY, John Francis | Ireland
+FUKUDA, Hareaki | Japan
+SHINODA, Kenichi | Japan
+TAKAYAMA, Kiyoshi | Japan
+TAKEUCHI, Teruaki | Japan
+KHRISTOFOROV, Vasiliy Aleksandrovich | Russia
+PICHUGIN, Yuri Viktorovich | Russia
+TYURIN, Vladimir Anatolyevich | Russia
+RAKHIMOV, Gafur-Arslanbek Akhmedovich | Uzbekistan
+TOKHTAKHUNOV, Alimzhan Tursunovich | Uzbekistan
+
+===== Q7_상하위조직_SELFJOIN : 하위 조직과 상위 조직명을 함께 조회 (자기조인) =====
+SELECT child.org_name AS sub_org, parent.org_name AS parent_org FROM organization child INNER JOIN organization parent ON child.parent_org_id = parent.org_id ORDER BY parent.org_name;
+
+sub_org | parent_org
+------------------------------------------------------------
+YAMAKEN-GUMI | KOBE YAMAGUCHI-GUMI
+YAMAGUCHI-GUMI | YAKUZA
+KOBE YAMAGUCHI-GUMI | YAKUZA
+SUMIYOSHI-KAI | YAKUZA
+INAGAWA-KAI | YAKUZA
+KUDO-KAI | YAKUZA
+KODO-KAI | YAMAGUCHI-GUMI
+
+===== Q8_조직원별별칭_LEFTJOIN : 별칭이 없는 조직원도 포함해서 조직원별 별칭 조회 =====
+SELECT m.full_name, a.alias_name FROM member m LEFT JOIN alias a ON m.member_id = a.member_id ORDER BY m.full_name;
+
+full_name | alias_name
+------------------------------------------------------------
+ARCHAGA CARIAS, Yulan Adonay | PORKY
+CAMPBELL LICONA, David Elias | DON DAVID
+FUKUDA, Hareaki | None
+HYSA, Arben | None
+HYSA, Fabjon | None
+HYSA, Fatos | None
+HYSA, Luftar | None
+HYSA, Ramiz | None
+KALASHOV, Zakhary Knyazevich | SHAKRO MOLODOY
+KHRISTOFOROV, Vasiliy Aleksandrovich | KHRISTOFOROV, Vasili
+KINAHAN JUNIOR, Christopher Vincent | CHRISTY JNR.
+KINAHAN, Christopher Vincent | THE DAPPER DON
+KINAHAN, Daniel Joseph | None
+MCGOVERN, Sean Gerard | None
+MORRISSEY, John Francis | MORRISSEY, Johnny
+PICHUGIN, Yuri Viktorovich | PICHUGA
+RAKHIMOV, Gafur-Arslanbek Akhmedovich | RAKHIMOV, Gofur-Arslonbek
+ROBERTO ORELLANA, Jose | TIO SAM
+ROMERO GARCIA, Dany Balmore | BIG BOY
+SHINODA, Kenichi | TSUKASA, Shinobu
+SHUSHANASHVILI, Lasha Pavlovich | LASHA RUSTAVSKY
+TAKAYAMA, Kiyoshi | None
+TAKEUCHI, Teruaki | None
+TOKHTAKHUNOV, Alimzhan Tursunovich | TAIVANCHIK
+TYURIN, Vladimir Anatolyevich | TYURIK
+
+===== Q9_조직별조직원수 : 조직별 조직원 수 집계 =====
+SELECT o.org_name, COUNT(m.member_id) AS member_count FROM organization o LEFT JOIN member m ON o.org_id = m.org_id GROUP BY o.org_id ORDER BY member_count DESC;
+
+org_name | member_count
+------------------------------------------------------------
+THIEVES-IN-LAW | 7
+KINAHAN ORGANIZED CRIME GROUP | 5
+HYSA ORGANIZED CRIME GROUP | 5
+MS-13 | 4
+YAMAGUCHI-GUMI | 2
+SUMIYOSHI-KAI | 1
+KODO-KAI | 1
+YAKUZA | 0
+CAMORRA | 0
+KOBE YAMAGUCHI-GUMI | 0
+INAGAWA-KAI | 0
+KUDO-KAI | 0
+YAMAKEN-GUMI | 0
+
+===== Q10_국가별조직원수 : 국가별 조직원 수 집계 =====
+SELECT c.country_name, COUNT(m.member_id) AS member_count FROM country c LEFT JOIN member m ON c.country_id = m.country_id GROUP BY c.country_id ORDER BY member_count DESC;
+
+country_name | member_count
+------------------------------------------------------------
+Ireland | 5
+Albania | 5
+Japan | 4
+Russia | 3
+Uzbekistan | 2
+Georgia | 2
+Honduras | 2
+El Salvador | 2
+Italy | 0
+United Kingdom | 0
+
+===== Q11_조직유형별조직수 : 조직 유형(org_type)별 조직 개수 집계 =====
+SELECT org_type, COUNT(*) AS org_count FROM organization GROUP BY org_type ORDER BY org_count DESC;
+
+org_type | org_count
+------------------------------------------------------------
+일본 야쿠자 | 8
+중미 갱단 | 1
+이탈리아 마피아 | 1
+유라시아 마피아 | 1
+알바니아 마피아 | 1
+아일랜드 마피아 | 1
+
+===== Q12_조직원5명이상조직 : 조직원이 5명 이상인 조직 조회 (서브쿼리) =====
+SELECT org_name FROM organization WHERE org_id IN (SELECT org_id FROM member GROUP BY org_id HAVING COUNT(*) >= 5);
+
+org_name
+------------------------------------------------------------
+THIEVES-IN-LAW
+KINAHAN ORGANIZED CRIME GROUP
+HYSA ORGANIZED CRIME GROUP
+
+===== Q13_별칭없는조직원 : 별칭이 하나도 등록되지 않은 조직원 찾기 (서브쿼리) =====
+SELECT full_name FROM member WHERE member_id NOT IN (SELECT DISTINCT member_id FROM alias);
+
+full_name
+------------------------------------------------------------
+TAKAYAMA, Kiyoshi
+TAKEUCHI, Teruaki
+FUKUDA, Hareaki
+KINAHAN, Daniel Joseph
+MCGOVERN, Sean Gerard
+HYSA, Luftar
+HYSA, Arben
+HYSA, Ramiz
+HYSA, Fatos
+HYSA, Fabjon
+
+===== Q14_UPDATE_FUKUDA국적보정 : FUKUDA, Hareaki의 국적을 Japan으로 보정 =====
+UPDATE member SET country_id = (SELECT country_id FROM country WHERE country_name = 'Japan') WHERE full_name = 'FUKUDA, Hareaki';
+
+[완료] 영향받은 행 수: 1
+
+===== Q15_UPDATE_TAKEUCHI_note보강 : TAKEUCHI, Teruaki의 note를 보강 =====
+UPDATE member SET note = 'KODO-KAI 조직원, YAMAGUCHI-GUMI 및 TAKAYAMA Kiyoshi와도 연계됨(OFAC 원자료 기준)' WHERE full_name = 'TAKEUCHI, Teruaki';
+
+[완료] 영향받은 행 수: 1
+
+===== Q16_DELETE_CLANCY삭제 : 예시 조직원(CLANCY)을 자식 테이블부터 순서대로 삭제 =====
+DELETE FROM alias WHERE member_id = (SELECT member_id FROM member WHERE full_name = 'CLANCY, Bernard Patrick'); DELETE FROM member WHERE full_name = 'CLANCY, Bernard Patrick';
+
+[완료] 영향받은 행 수: -1
+
+===== Q17_인덱스_member_org_id : member.org_id 에 인덱스 생성 (조직별 조회가 잦아서) =====
+CREATE INDEX IF NOT EXISTS idx_member_org_id ON member(org_id); SELECT name, tbl_name FROM sqlite_master WHERE type='index' AND name='idx_member_org_id';
+
+[완료] 영향받은 행 수: -1
+
+===== 보너스1A_JOIN방식_ThievesInLaw : THIEVES-IN-LAW 소속 조직원 (JOIN 방식) =====
+SELECT m.full_name FROM member m INNER JOIN organization o ON m.org_id = o.org_id WHERE o.org_name = 'THIEVES-IN-LAW' ORDER BY m.full_name;
+
+full_name
+------------------------------------------------------------
+KALASHOV, Zakhary Knyazevich
+KHRISTOFOROV, Vasiliy Aleksandrovich
+PICHUGIN, Yuri Viktorovich
+RAKHIMOV, Gafur-Arslanbek Akhmedovich
+SHUSHANASHVILI, Lasha Pavlovich
+TOKHTAKHUNOV, Alimzhan Tursunovich
+TYURIN, Vladimir Anatolyevich
+
+===== 보너스1B_서브쿼리방식_ThievesInLaw : THIEVES-IN-LAW 소속 조직원 (서브쿼리 방식) =====
+SELECT full_name FROM member WHERE org_id = (SELECT org_id FROM organization WHERE org_name = 'THIEVES-IN-LAW') ORDER BY full_name;
+
+full_name
+------------------------------------------------------------
+KALASHOV, Zakhary Knyazevich
+KHRISTOFOROV, Vasiliy Aleksandrovich
+PICHUGIN, Yuri Viktorovich
+RAKHIMOV, Gafur-Arslanbek Akhmedovich
+SHUSHANASHVILI, Lasha Pavlovich
+TOKHTAKHUNOV, Alimzhan Tursunovich
+TYURIN, Vladimir Anatolyevich
+
+===== 보너스3_지표1_조직유형별조직원수 : 조직 유형별 조직원 수 합계 =====
+SELECT o.org_type, COUNT(m.member_id) AS member_count FROM organization o LEFT JOIN member m ON o.org_id = m.org_id GROUP BY o.org_type ORDER BY member_count DESC;
+
+org_type | member_count
+------------------------------------------------------------
+유라시아 마피아 | 7
+알바니아 마피아 | 5
+아일랜드 마피아 | 5
+중미 갱단 | 4
+일본 야쿠자 | 4
+이탈리아 마피아 | 0
+
+===== 보너스3_지표2_조직원많은조직TOP3 : 조직원이 가장 많은 조직 TOP 3 =====
+SELECT o.org_name, COUNT(m.member_id) AS member_count FROM organization o INNER JOIN member m ON o.org_id = m.org_id GROUP BY o.org_id ORDER BY member_count DESC LIMIT 3;
+
+org_name | member_count
+------------------------------------------------------------
+THIEVES-IN-LAW | 7
+KINAHAN ORGANIZED CRIME GROUP | 5
+HYSA ORGANIZED CRIME GROUP | 5
+
+===== 보너스3_지표3_야마구치구미계열총합 : 야마구치구미 계열(자기 자신 + 하위 조직) 조직원 총합 =====
+SELECT COUNT(*) AS yamaguchi_family_member_count FROM member WHERE org_id IN (SELECT org_id FROM organization WHERE org_name = 'YAMAGUCHI-GUMI' UNION SELECT org_id FROM organization WHERE parent_org_id = (SELECT org_id FROM organization WHERE org_name = 'YAMAGUCHI-GUMI'));
+
+yamaguchi_family_member_count
+------------------------------------------------------------
+3
+
+===== 보너스2_FK위반재현 : 존재하지 않는 org_id(999)를 참조해서 일부러 실패시키기 =====
+INSERT INTO member (full_name, org_id, ofac_ent_num) VALUES ('없는조직원', 999, 99999);
+
+[의도된 실패] FOREIGN KEY constraint failed
